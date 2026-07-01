@@ -61,7 +61,7 @@ inline runc run(initc& c,
 		}
 
 		for (size_t i = 0; i < M; i++) { tmpr[i] = op[feed_neurons + i]; }
-		r = jp(cpp(rr, r), cpp((1.0 - rr), tmpr));
+		for (size_t i = 0; i < M; i++) { r[i] = rr * r[i] + (1.0 - rr) * tmpr[i]; }
 		rc.ha.push_back(op);
 		rc.hp.push_back(pre);
 	}

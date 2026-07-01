@@ -15,3 +15,7 @@ Release/
 # Backup
 *.bak
 *~
+
+err*.txt
+out*.txt
+*.odj

@@ -38,6 +38,31 @@ public:
         }
         return out;
     }
+    
+    static string u32_to_u8(const u32string& u32str) {
+        string u8str;
+        for (char32_t cp : u32str) {
+            if (cp <= 0x7F) {
+                u8str += static_cast<char>(cp);
+            }
+            else if (cp <= 0x7FF) {
+                u8str += static_cast<char>(0xC0 | ((cp >> 6) & 0x1F));
+                u8str += static_cast<char>(0x80 | (cp & 0x3F));
+            }
+            else if (cp <= 0xFFFF) {
+                u8str += static_cast<char>(0xE0 | ((cp >> 12) & 0x0F));
+                u8str += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
+                u8str += static_cast<char>(0x80 | (cp & 0x3F));
+            }
+            else if (cp <= 0x10FFFF) {
+                u8str += static_cast<char>(0xF0 | ((cp >> 18) & 0x07));
+                u8str += static_cast<char>(0x80 | ((cp >> 12) & 0x3F));
+                u8str += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
+                u8str += static_cast<char>(0x80 | (cp & 0x3F));
+            }
+        }
+        return u8str;
+    }
 
     static std::vector<int> bin(int input) {
         std::vector<int> result;

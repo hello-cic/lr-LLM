@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <fstream>
 
+
 static inline vector<double> sp(vector<double> x) {
 	vector<double> ret(x.size());
 	for (size_t i = 0; i < x.size(); i++) { ret[i] = sigmoid(x[i]); }
@@ -26,6 +27,15 @@ static vector<vector<double>> take(const vector<vector<double>>& a, int b) {
 	return ret;
 }
 
+
+static u32string take(const u32string& a, int b) {
+	u32string ret;
+	if (b <= 0) { return ret; }
+	int n = std::min(b, (int)a.size());
+	for (int i = 0; i < n; i++) { ret += a[i]; }
+	return ret;
+}
+
 static vector<double> vitovd(vector<int> input) {
 	vector<double> output(input.size());
 	for (size_t i = 0; i < input.size(); i++) {
@@ -38,8 +48,8 @@ int main() {
     SetConsoleCP(CP_UTF8);        // 输入 UTF-8
     SetConsoleOutputCP(CP_UTF8);  // 输出 UTF-8
 	vector<char32_t> allchar;
-	vector<int> neur = { 10 , 50 , 10 };
-	initc c = init(neur, 25, 0.25); //填N
+	vector<int> neur = { 10 , 20 , 10 };
+	initc c = init(neur, 10, 0.25); //填N
 	for (;;) { //或while(true)
 		std::string u8input;
 		cout << "训练数据（输入“<end>”结束训练）："; if (!getline(cin, u8input) || u8input == "<end>") { break; }
@@ -54,11 +64,16 @@ int main() {
 		}
 		// 交替训练不同长度序列，缓解灾难性遗忘
 		int start = std::max(1, go_index); // step=0 时 ha 为空，uw 中无法更新
-		const int epochs = 100;
+		const int epochs = 200;
 		const int steps_per_call = 100;
 		for (int epoch = 0; epoch < epochs; epoch++) {
 			for (int i = start; i < (int)input.size(); i++) {
-				runc rc = NN(take(bin, i), bin[i], c, steps_per_call, i, neur, U"go", 25, 25);
+				wchar_t wch = (wchar_t)input[i];
+
+				cout << "\n[log]输入：" << mc::u32_to_u8(take(input, i)) << "目标：";
+				std::wcout << wch; //因为作者不知道怎么再cout里加宽字符
+
+				runc rc = NN(take(bin, i), bin[i], c, steps_per_call, i, neur, U"go", 10, 10); //核心
 				if (!rc.error.empty()) {
 					for (const auto& e : rc.error) {
 						std::cerr << "NN 错误：";
@@ -88,7 +103,7 @@ int main() {
 		int gen_count = 0;
 		const int max_gen = 50;
 		while (wch != ']' && gen_count < max_gen) {
-			runc rc = run(c, bin, neur, (int)bin.size(), 25, 25, 0.05);
+			runc rc = run(c, bin, neur, (int)bin.size(), 10, 10, 0.05);
 			for (size_t i = 0; i < rc.output.size(); i++) {
 				cout << rc.output[i] << endl;
 			}
@@ -114,9 +129,7 @@ int main() {
 				std::cerr << "[提示] 生成的字符编号越界，输出占位符。" << std::endl;
 				wch = '?';
 			}
-			else {
-				wch = static_cast<wchar_t>(allchar[idx]);
-			}
+			else wch = static_cast<wchar_t>(allchar[idx]);
 			//cout << "3";
 			std::wcout << wch << std::endl;
 			//cout << "4";

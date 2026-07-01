@@ -4,6 +4,7 @@
 #include <algorithm>
 #include "header.hpp"
 
+
 inline double nyes(const vector<double>& p, const vector<double>& tv) {
 	double sum = 0;
 	size_t n = std::min(p.size(), tv.size());
@@ -56,7 +57,7 @@ inline void uw(initc& c,
 	// 全局多巴胺强度，映射到 [0,1]，预测越好强度越高
 	const double dim = static_cast<double>(std::min(output.size(), tv.size()));
 	double yes = nyes(output, tv);
-	double DA = (std::tanh(yes / dim) + 1.0) * 0.5;
+	double DA = (std::tanh(yes / dim) + 1.0) * 0.25;
 
 	// 输出层局部误差方向
 	vector<double> r(output_neurons, 0.0);
@@ -125,7 +126,7 @@ inline void uw(initc& c,
 		}
 	}
 
-	clip_weights(c, -2.0, 2.0);
+	//clip_weights(c, -2.0, 2.0);
 }
 
 #endif
