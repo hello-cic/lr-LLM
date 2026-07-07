@@ -22,7 +22,7 @@ inline initc init(const vector<int>& neur, int M, double x) {
 	c.hw.resize(neur[1]);
 	for (size_t i = 0; i < c.hw.size(); i++) {
 		c.hw[i].resize(neur[1], Benchmark);
-		for (size_t n = 0; n < c.hw[i].size(); n++) { double x2 = rand() * 1.0 / RAND_MAX * x; c.hw[i][n] += x2; }
+		for (size_t n = 0; n < c.hw[i].size(); n++) { double x2 = dist(rng) * x; c.hw[i][n] += x2; }
 	}
 	//隐藏层阈值，远离 0 避免除零
 	c.b.resize(neur[1], 0 - Benchmark);
@@ -31,7 +31,7 @@ inline initc init(const vector<int>& neur, int M, double x) {
 	c.ow.resize(neur[2]);
 	for (size_t i = 0; i < c.ow.size(); i++) { c.ow[i].resize(neur[1], 1.0); }
 	for (int i = 0; i < neur[2]; i++) {
-		for (size_t n = 0; n < c.ow[i].size(); n++) { double x2 = rand() * 1.0 / RAND_MAX * x;c.ow[i][n] += x2; }
+		for (size_t n = 0; n < c.ow[i].size(); n++) { double x2 = dist(rng) * x; c.ow[i][n] += x2; }
 	}
 	//输出层阈值
 	c.ob.resize(neur[2], Benchmark);

@@ -1,5 +1,5 @@
-#ifndef yp_hpp
-#define yp_hpp
+#ifndef YP_HPP
+#define YP_HPP
 
 #include <vector>
 using std::vector;

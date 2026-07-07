@@ -1,17 +1,21 @@
-#ifndef Softmax_hpp
-#define Softmax_hpp
+#ifndef SOFTMAX_HPP
+#define SOFTMAX_HPP
 
 #include <vector>
-using std::vector;
 #include <cmath>
-using std::exp;
+#include <algorithm>
 
-inline vector<double> softmax(const vector<double>& ip) {
-	vector<double> op(ip.size());
+inline std::vector<double> softmax(const std::vector<double>& ip) {
+	std::vector<double> op(ip.size());
+	double max_val = *std::max_element(ip.begin(), ip.end());
 	double sum = 0.0;
-	for (size_t i = 0; i < ip.size(); i++) { sum += exp(ip[i]); }
 	for (size_t i = 0; i < ip.size(); i++) {
-		op[i] = exp(ip[i]) / sum;
+		double e = std::exp(ip[i] - max_val);
+		op[i] = e;
+		sum += e;
+	}
+	for (size_t i = 0; i < ip.size(); i++) {
+		op[i] /= sum;
 	}
 	return op;
 }

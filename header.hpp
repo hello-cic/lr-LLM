@@ -1,5 +1,5 @@
-#ifndef header_hpp
-#define header_hpp
+#ifndef HEADER_HPP
+#define HEADER_HPP
 
 #include <iostream>
 #include <vector>
@@ -10,15 +10,5 @@
 #include "struct.hpp"
 #include "cmd.hpp"
 #include "yp.hpp"
-
-using std::cout;
-using std::endl;
-using std::cin;
-using std::wcin;
-using std::getline;
-using std::vector;
-using std::u32string;
-using std::to_string;
-using std::fmod;
 
 #endif

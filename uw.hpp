@@ -1,11 +1,11 @@
-#ifndef uw_hpp
-#define uw_hpp
+#ifndef UW_HPP
+#define UW_HPP
 
 #include <algorithm>
 #include "header.hpp"
 
 
-inline double nyes(const vector<double>& p, const vector<double>& tv) {
+inline double nyes(const std::vector<double>& p, const std::vector<double>& tv) {
 	double sum = 0;
 	size_t n = std::min(p.size(), tv.size());
 	for (size_t i = 0; i < n; i++) {
@@ -16,7 +16,7 @@ inline double nyes(const vector<double>& p, const vector<double>& tv) {
 	return sum;
 }
 
-inline double mse(const vector<double>& p, const vector<double>& tv) {
+inline double mse(const std::vector<double>& p, const std::vector<double>& tv) {
 	double sum = 0;
 	size_t n = std::min(p.size(), tv.size());
 	for (size_t i = 0; i < n; i++) {
@@ -43,11 +43,11 @@ inline void decay_weights(initc& c, double factor) {
 }
 
 inline void uw(initc& c,
-	const vector<vector<double>>& input,
-	const vector<vector<double>>& ha,
-	const vector<vector<double>>& hp,
-	const vector<double>& output,
-	const vector<int>& neur, int step, const vector<double>& tv, int M, int N,
+	const std::vector<std::vector<double>>& input,
+	const std::vector<std::vector<double>>& ha,
+	const std::vector<std::vector<double>>& hp,
+	const std::vector<double>& output,
+	const std::vector<int>& neur, int step, const std::vector<double>& tv, int M, int N,
 	double lr) {
 	const size_t hidden = neur[1];
 	const size_t feed = hidden - M;
@@ -55,8 +55,9 @@ inline void uw(initc& c,
 	const size_t input_neurons = neur[0];
 
 	//打鸡血操作
-	if (mse(output, tv) > 2.5) lr += 0.8; //兜底 
-	if (mse(output, tv) > 1.0) lr += 0.35;
+	double cur_mse = mse(output, tv);
+	if (cur_mse > 2.5) lr += 0.8; //兜底 
+	if (cur_mse > 1.0) lr += 0.35;
 
 	// 全局多巴胺强度，映射到 [0,1]，预测越好强度越高
 	const double dim = static_cast<double>(std::min(output.size(), tv.size()));
@@ -64,14 +65,14 @@ inline void uw(initc& c,
 	double DA = (std::tanh(yes / dim) + 1.0) * 0.5;
 
 	// 输出层局部误差方向
-	vector<double> r(output_neurons, 0.0);
+	std::vector<double> r(output_neurons, 0.0);
 	for (size_t i = 0; i < output_neurons; i++) {
 		double target = (i < tv.size()) ? tv[i] : 0.0;
 		r[i] = target - output[i];
 	}
 
 	const size_t last_idx = static_cast<size_t>(step) - 1;
-	const vector<double>& last_h = ha[last_idx];
+	const std::vector<double>& last_h = ha[last_idx];
 
 	// 输出层权重与偏置更新
 	for (size_t i = 0; i < output_neurons; i++) {
@@ -82,7 +83,7 @@ inline void uw(initc& c,
 	}
 
 	// 将输出误差线性投影回隐藏层，作为隐藏层更新方向
-	vector<double> hidden_reward(hidden, 0.0);
+	std::vector<double> hidden_reward(hidden, 0.0);
 	for (size_t j = 0; j < feed; j++) {
 		double sum = 0.0;
 		for (size_t i = 0; i < output_neurons; i++) {
@@ -95,8 +96,8 @@ inline void uw(initc& c,
 	// 沿整个时间步累积更新输入层与隐藏层
 	for (int t = 0; t < step; t++) {
 		const size_t cur = static_cast<size_t>(t);
-		const vector<double>& h = ha[cur];
-		const vector<double>& inp = input[cur];
+		const std::vector<double>& h = ha[cur];
+		const std::vector<double>& inp = input[cur];
 
 		// 输入层权重与偏置更新
 		for (size_t i = 0; i < feed; i++) {
@@ -109,7 +110,7 @@ inline void uw(initc& c,
 
 		// 隐藏层权重与偏置更新
 		if (t > 0) {
-			const vector<double>& prev_h = ha[cur - 1];
+			const std::vector<double>& prev_h = ha[cur - 1];
 			for (size_t i = 0; i < hidden; i++) {
 				double post_dir = hidden_reward[i] * (1.0 - h[i] * h[i]);
 				for (size_t j = 0; j < hidden; j++) {

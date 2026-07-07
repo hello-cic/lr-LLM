@@ -1,5 +1,5 @@
-#ifndef struct_hpp
-#define struct_hpp
+#ifndef STRUCT_HPP
+#define STRUCT_HPP
 
 #include <vector>
 using std::vector;

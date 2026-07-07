@@ -1,5 +1,5 @@
-#ifndef u8tou32_hpp
-#define u8tou32_hpp
+#ifndef MY_CLASS_HPP
+#define MY_CLASS_HPP
 
 #include <string>
 using std::string;

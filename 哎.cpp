@@ -6,12 +6,14 @@
 #include <algorithm>
 #include <fstream>
 
-
-static inline vector<double> sp(vector<double> x) {
-	vector<double> ret(x.size());
-	for (size_t i = 0; i < x.size(); i++) { ret[i] = sigmoid(x[i]); }
-	return ret;
-}
+using std::cout;
+using std::cin;
+using std::endl;
+using std::getline;
+using std::vector;
+using std::u32string;
+using std::to_string;
+using std::string;
 
 static int findp(vector<char32_t> a, char32_t b) {
 	int ret = -1;
@@ -39,7 +41,7 @@ static u32string take(const u32string& a, int b) {
 static vector<double> vitovd(vector<int> input) {
 	vector<double> output(input.size());
 	for (size_t i = 0; i < input.size(); i++) {
-		output[i] = std::stod(to_string(input[i]) + string(".0")); //变成x.0（这个是double/float）
+		output[i] = static_cast<double>(input[i]);
 	}
 	return output;
 }
@@ -71,10 +73,10 @@ int main() {
 			double clr = init_lr + (cts * 0.9);
 			for (int epoch = 0; epoch < epochs; epoch++) {
 				for (int i = start; i < (int)input.size(); i++) {
-					wchar_t wch = (wchar_t)input[i];
+					char32_t wch = input[i];
 
 					cout << "\n[log]输入：" << mc::u32_to_u8(take(input, i)) << "目标：";
-					std::wcout << wch; //因为作者不知道怎么再cout里加宽字符
+					cout << mc::u32_to_u8({wch});
 
 					runc rc = NN(take(bin, i), bin[i], c, steps_per_call, i, clr, neur, U"go", 10, 10); //核心
 
@@ -130,19 +132,19 @@ int main() {
 			}
 			if (uncertain) {
 				std::cerr << "[提示] 网络输出不确定，输出占位符。" << std::endl;
-				wch = '?';
+				wch = U'?';
 			}
 			else if (idx < 0 || idx >= (long long)allchar.size()) {
 				std::cerr << "[提示] 生成的字符编号越界，输出占位符。" << std::endl;
-				wch = '?';
+				wch = U'?';
 			}
-			else wch = static_cast<wchar_t>(allchar[idx]);
+			else wch = allchar[idx];
 			//cout << "3";
-			std::wcout << wch << std::endl;
+			cout << mc::u32_to_u8({wch}) << endl;
 			//cout << "4";
 			gen_count++;
 		}
-		if (gen_count >= max_gen && wch != ']') {
+		if (gen_count >= max_gen && wch != U']') {
 			std::cerr << "[提示] 达到最大生成长度，停止生成。" << std::endl;
 		}
 		if (user_eof) { break; }

@@ -6,6 +6,12 @@
 #include "uw.hpp"
 #include "Softmax.hpp"
 
+using std::cout;
+using std::endl;
+using std::vector;
+using std::to_string;
+using std::u32string;
+
 static void ppb(int current, int total, int barWidth = 50) {
 	if (total <= 0) return;
 
@@ -28,14 +34,8 @@ static void ppb(int current, int total, int barWidth = 50) {
 
 	std::cout << "\r" << bar;
 
-	if (current >= total) std::cout << std::endl;
-	else std::cout << std::flush;
-}
-
-static inline vector<double> sp(const vector<double>& x) {
-	vector<double> ret(x.size());
-	for (size_t i = 0; i < x.size(); i++) { ret[i] = sigmoid(x[i]); }
-	return ret;
+	if (current >= total) cout << std::endl;
+	else cout << std::flush;
 }
 
 runc NN(const vector<vector<double>>& input, const vector<double>& tv, initc& c,
@@ -47,6 +47,7 @@ int N, int M) {
 		double lr = clr;
 		double se = 0.0;
 		cout << "\n";
+		if constexpr (sfe) { cout << "开启要好模式后，无法显示进度条" << endl; }
 		double im = 0;
 		for (size_t i = 0; ; i++) {
 			if constexpr (!sfe) if (i >= _step_) break;
@@ -72,18 +73,17 @@ int N, int M) {
 				}
 			}
 			else {
-				if constexpr (sfe) { cout << "开启要好模式后，无法显示进度条\r"; }
-				else { ppb((int)i + 1, (int)_step_); }
+				if constexpr (!sfe) { ppb((int)i + 1, (int)_step_); }
 			}
 			if constexpr (ee) {
 				if constexpr (sfe) {
-					if (mr < 0.02 || mr <= im - 6.0) {
+					if (mr < 0.02 || mr <= im * 0.01) {
 						cout << "\n[log]提前结束（第" << i << "次时，当前mse=" << mr << "，yes=" << nyes(opsm, tv) << "）" << endl;
 						break;
 					}
 				}
 				else {
-					if ((i > 30 && mr < 0.25) || mr <= im - 6.0) {
+					if ((i > 30 && mr < 0.25) || mr <= im * 0.01) {
 						cout << "\n[log]提前结束（第" << i << "次时，当前mse=" << mr << "）" << endl;
 						break;
 					}

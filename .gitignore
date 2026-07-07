@@ -11,6 +11,12 @@ Release/
 *.obj
 *.pdb
 *.ilk
+*.log
+*.recipe
+*.tlog/
+*.idb
+*.ipdb
+*.iobj
 
 # Backup
 *.bak

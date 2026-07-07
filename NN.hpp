@@ -1,5 +1,5 @@
-#ifndef NN_hpp
-#define NN_hpp
+#ifndef NN_HPP
+#define NN_HPP
 
 #include "init.hpp"
 #include "NN_main.hpp"

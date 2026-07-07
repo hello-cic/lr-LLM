@@ -1,5 +1,5 @@
-#ifndef cmd_h
-#define cmd_h
+#ifndef CMD_HPP
+#define CMD_HPP
 
 //常数
 constexpr double init_lr = 0.25;

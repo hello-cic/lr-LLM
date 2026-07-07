@@ -1,23 +1,29 @@
-#ifndef run_hpp
-#define run_hpp
+#ifndef RUN_HPP
+#define RUN_HPP
 
 #include "header.hpp"
 
 inline double sigmoid(double x) {
 	if (x >= 0) {
-		return 1.0 / (1.0 + exp(-x));
+		return 1.0 / (1.0 + std::exp(-x));
 	}
 	else {
-		double exp_x = exp(x);
+		double exp_x = std::exp(x);
 		return exp_x / (1.0 + exp_x);
 	}
+}
+
+inline std::vector<double> sp(const std::vector<double>& x) {
+	std::vector<double> ret(x.size());
+	for (size_t i = 0; i < x.size(); i++) { ret[i] = sigmoid(x[i]); }
+	return ret;
 }
 
 inline double silu(double x) { return x * sigmoid(x); }
 
 inline runc run(initc& c,
-	const vector<vector<double>>& input,
-	const vector<int>& neur, int step, int N, int M, double rr) {
+	const std::vector<std::vector<double>>& input,
+	const std::vector<int>& neur, int step, int N, int M, double rr) {
 	runc rc;
 	if (N + M != neur[1]) {
 		if (N + M < neur[1]) { rc.error.push_back(U"Please increase the number of hidden layers."); }
@@ -30,10 +36,10 @@ inline runc run(initc& c,
 	const size_t output_neurons = neur[2];
 	const size_t feed_neurons = hidden - M;
 
-	vector<double> op(hidden);
-	vector<double> r(M, 0.0);
-	vector<double> tmpr(M);
-	vector<double> pre(hidden);
+	std::vector<double> op(hidden);
+	std::vector<double> r(M, 0.0);
+	std::vector<double> tmpr(M);
+	std::vector<double> pre(hidden);
 
 	rc.ha.reserve(step);
 	rc.hp.reserve(step);
@@ -57,7 +63,7 @@ inline runc run(initc& c,
 			for (size_t n = 0; n < hidden; n++) { sum += op[n] * c.hw[i][n]; }
 			sum += c.b[i];
 			pre[i] = sum;
-			op[i] = tanh(sum);
+			op[i] = std::tanh(sum);
 		}
 
 		for (size_t i = 0; i < M; i++) { tmpr[i] = op[feed_neurons + i]; }
