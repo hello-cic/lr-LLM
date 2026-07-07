@@ -10,7 +10,7 @@ inline double nyes(const std::vector<double>& p, const std::vector<double>& tv) 
 	size_t n = std::min(p.size(), tv.size());
 	for (size_t i = 0; i < n; i++) {
 		// 每个输出维度：预测完全正确为 +1，完全错误为 -1
-		double d = 1.5 - 3.0 * std::abs(tv[i] - p[i]);
+		double d = 1.5 - 2.0 * std::abs(tv[i] - p[i]);
 		sum += d;
 	}
 	return sum;
@@ -48,7 +48,7 @@ inline void uw(initc& c,
 	const std::vector<std::vector<double>>& hp,
 	const std::vector<double>& output,
 	const std::vector<int>& neur, int step, const std::vector<double>& tv, int M, int N,
-	double lr) {
+	double& lr) {
 	const size_t hidden = neur[1];
 	const size_t feed = hidden - M;
 	const size_t output_neurons = neur[2];
@@ -91,7 +91,21 @@ inline void uw(initc& c,
 		}
 		hidden_reward[j] = sum;
 	}
-	// 递归部分无直接输出连接，投影保持为零
+	// 递归单元：通过隐藏层权重矩阵反向传播奖励信号
+	// 递归单元最终通过前馈单元影响输出，因此取前馈单元奖励的加权平均
+	if (feed > 0 && hidden > feed) {
+		double avg_ff_reward = 0.0;
+		for (size_t j = 0; j < feed; j++) { avg_ff_reward += std::abs(hidden_reward[j]); }
+		avg_ff_reward /= static_cast<double>(feed);
+		for (size_t j = feed; j < hidden; j++) {
+			// 递归单元获得前馈单元平均奖励的 60%，通过隐藏权重进一步调制
+			double sum = 0.0;
+			for (size_t k = 0; k < feed; k++) {
+				sum += hidden_reward[k] * c.hw[k][j];
+			}
+			hidden_reward[j] = sum * 0.5 + avg_ff_reward * 0.3;
+		}
+	}
 
 	// 沿整个时间步累积更新输入层与隐藏层
 	for (int t = 0; t < step; t++) {
@@ -131,7 +145,7 @@ inline void uw(initc& c,
 		}
 	}
 
-	//clip_weights(c, -2.0, 2.0);
+	clip_weights(c, -2.0, 2.0);
 }
 
 #endif

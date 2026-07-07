@@ -10,7 +10,7 @@ constexpr double Benchmark = 1.0;
 constexpr bool sfe = false; //要好模式：建议不动（true：忽略步数，到达目标后结束、false：达到步数后结束）
 constexpr bool lt = false; //训练时打印：（true：tmp-log、false：进度条）
 constexpr bool ee = false; //提前结束：（true：是的，启用提前结束、false：不，禁用提前结束）
-constexpr int epochs = 50;
+constexpr int epochs = 200;
 constexpr int steps_per_call = 100;
 constexpr int total_steps = 10;
 //运行时
