@@ -76,11 +76,12 @@ inline void uw(initc& c,
 	double yes = nyes(output, tv);
 	double DA = (std::tanh(yes / dim) + 1.0) * 0.5;
 
-	// 输出层局部误差方向
+	// 输出层局部误差方向（含 sigmoid 导数因子 output*(1-output)）
 	std::vector<double> r(output_neurons, 0.0);
 	for (size_t i = 0; i < output_neurons; i++) {
 		double target = (i < tv.size()) ? tv[i] : 0.0;
-		r[i] = target - output[i];
+		double diff = target - output[i];
+		r[i] = diff * output[i] * (1.0 - output[i]);
 	}
 
 	const size_t last_idx = static_cast<size_t>(step) - 1;
@@ -142,7 +143,7 @@ inline void uw(initc& c,
 		}
 	}
 
-	clip_weights(c, 3.0); // 软裁剪边界放宽至 ±3.0，配合 tanh 渐进收敛
+	clip_weights(c, 5.0); // 软裁剪边界放宽至 ±5.0，配合 tanh 渐进收敛
 }
 
 #endif
