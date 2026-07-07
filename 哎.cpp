@@ -70,7 +70,7 @@ int main() {
 		int start = std::max(1, go_index); // step=0 时 ha 为空，uw 中无法更新
 		
 		for (int cts = 0; cts < total_steps; cts++) {
-			double clr = init_lr + (cts * 0.05);
+			double clr = init_lr + (cts * 0.02); // 降低外循环递增幅度，避免后期 lr 过大加剧震荡
 			for (int epoch = 0; epoch < epochs; epoch++) {
 				for (int i = start; i < (int)input.size(); i++) {
 					char32_t wch = input[i];

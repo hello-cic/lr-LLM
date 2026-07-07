@@ -26,12 +26,14 @@ inline double mse(const std::vector<double>& p, const std::vector<double>& tv) {
 	return sum;
 }
 
-inline void clip_weights(initc& c, double min_v, double max_v) {
-	for (auto& row : c.iw) for (auto& w : row) w = std::max(min_v, std::min(max_v, w));
-	for (auto& row : c.hw) for (auto& w : row) w = std::max(min_v, std::min(max_v, w));
-	for (auto& row : c.ow) for (auto& w : row) w = std::max(min_v, std::min(max_v, w));
-	for (auto& b : c.b) b = std::max(min_v, std::min(max_v, b));
-	for (auto& ob : c.ob) ob = std::max(min_v, std::min(max_v, ob));
+// 软裁剪：用 tanh 渐进逼近边界，消除硬截断导致的"弹墙"震荡
+// 权重在 [-limit, limit] 内几乎不变，超出部分以 tanh 渐近线收敛
+inline void clip_weights(initc& c, double limit) {
+	for (auto& row : c.iw) for (auto& w : row) w = limit * std::tanh(w / limit);
+	for (auto& row : c.hw) for (auto& w : row) w = limit * std::tanh(w / limit);
+	for (auto& row : c.ow) for (auto& w : row) w = limit * std::tanh(w / limit);
+	for (auto& b : c.b) b = limit * std::tanh(b / limit);
+	for (auto& ob : c.ob) ob = limit * std::tanh(ob / limit);
 }
 
 inline void decay_weights(initc& c, double factor) {
@@ -54,10 +56,12 @@ inline void uw(initc& c,
 	const size_t output_neurons = neur[2];
 	const size_t input_neurons = neur[0];
 
-	//打鸡血操作
+	//打鸡血操作：乘性调整 + 上限封顶，避免绝对数值累加导致的过冲震荡
 	double cur_mse = mse(output, tv);
-	if (cur_mse > 2.5) lr += 0.8; //兜底 
-	if (cur_mse > 1.0) lr += 0.35;
+	double base_lr = lr; // 记住进入 uw 时的基准 lr（已在外层做了衰减）
+	if (cur_mse > 2.5)      lr *= 1.5;
+	else if (cur_mse > 1.0) lr *= 1.2;
+	lr = std::min(lr, base_lr * 3.0); // 封顶 3 倍基准，防止权重一步跳飞
 
 	// 全局多巴胺强度，映射到 [0,1]，预测越好强度越高
 	const double dim = static_cast<double>(std::min(output.size(), tv.size()));
@@ -98,12 +102,13 @@ inline void uw(initc& c,
 		for (size_t j = 0; j < feed; j++) { avg_ff_reward += std::abs(hidden_reward[j]); }
 		avg_ff_reward /= static_cast<double>(feed);
 		for (size_t j = feed; j < hidden; j++) {
-			// 递归单元获得前馈单元平均奖励的 60%，通过隐藏权重进一步调制
 			double sum = 0.0;
 			for (size_t k = 0; k < feed; k++) {
 				sum += hidden_reward[k] * c.hw[k][j];
 			}
 			hidden_reward[j] = sum * 0.5 + avg_ff_reward * 0.3;
+			// 裁剪递归单元奖励，防止权重震荡时的噪声放大
+			hidden_reward[j] = std::max(-2.0, std::min(2.0, hidden_reward[j]));
 		}
 	}
 
@@ -145,7 +150,7 @@ inline void uw(initc& c,
 		}
 	}
 
-	clip_weights(c, -2.0, 2.0);
+	clip_weights(c, 3.0); // 软裁剪边界放宽至 ±3.0，配合 tanh 渐进收敛
 }
 
 #endif

@@ -62,9 +62,9 @@ int N, int M) {
 			mrs.push_back(mr);
 			se += mr;
 
-			// 使用外层传入的 clr 作为基准学习率，衰减系数从 0.001 降至 0.0001
-			lr = clr / (1.0 + 0.0001 * (double)i);
-			lr = std::max(lr, clr * 0.1);
+			// EMA 融合：鸡血 boost 部分延续到下一轮，避免"过冲→不动→过冲"锯齿
+			double decayed_lr = clr / (1.0 + 0.0001 * (double)i);
+			lr = lr * 0.6 + decayed_lr * 0.4;
 			if constexpr (lt) {
 				if (_step_ >= 10 && (i % 100 == 0 || i == _step_ - 1)) {
 					double yes = nyes(opsm, tv);
