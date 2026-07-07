@@ -77,6 +77,8 @@ int main() {
 			} else {
 				clr = init_lr * 0.4 + ((cts - 2) * 0.01); // 0.10 → 0.11
 			}
+			initc best_c = c;
+			double best_mse = 999;
 			for (int epoch = 0; epoch < epochs; epoch++) {
 				for (int i = start; i < (int)input.size(); i++) {
 					char32_t wch = input[i];
@@ -85,7 +87,16 @@ int main() {
 					cout << mc::u32_to_u8({wch});
 
 					runc rc = NN(take(bin, i), bin[i], c, steps_per_call, i, clr, neur, U"go", 10, 10); //核心
-
+					if (rc.zhmr < best_mse) {
+						cout << rc.zhmr;
+						cout << "突破记录（记录=" << best_mse << "）" << endl; //更新记录前打印日志
+						best_mse = rc.zhmr;
+						best_c.iw = c.iw; best_c.hw = c.hw; best_c.b = c.b;
+						best_c.ow = c.ow; best_c.ob = c.ob;
+						cout << "更新后记录：" << best_mse << endl;
+						
+					}
+					
 					if (!rc.error.empty()) {
 						for (const auto& e : rc.error) {
 							std::cerr << "NN 错误：";
@@ -96,6 +107,8 @@ int main() {
 					}
 				}
 			}
+			c = best_c;
+			cout << "[log]已恢复（最低mse=" << best_mse << "）" << endl;
 		}
 	}
 	
@@ -119,15 +132,15 @@ int main() {
 		const int max_gen = 50;
 		while (wch != ']' && gen_count < max_gen) {
 			runc rc = run(c, bin, neur, (int)bin.size(), 10, 10, 0.05);
-			for (size_t i = 0; i < rc.output.size(); i++) {
+			/*for (size_t i = 0; i < rc.output.size(); i++) {
 				cout << rc.output[i] << endl;
-			}
-			cout << "/" << endl;
+			}*/
+			//cout << "/" << endl;
 			//rc.output = softmax(rc.output);
 			rc.output = sp(rc.output);
-			for (size_t i = 0; i < rc.output.size(); i++) {
+			/*for (size_t i = 0; i < rc.output.size(); i++) {
 				cout << rc.output[i] << endl;
-			}
+			}*/
 			bin.push_back(rc.output);
 			long long idx = mc::invbinp(rc.output);
 			cout << idx << endl;

@@ -17,11 +17,11 @@ struct initc {
 };
 
 struct runc {
-	vector<vector<double>> ia;
-	vector<vector<double>> ha;
-	vector<vector<double>> hp;// 每步隐藏层 tanh 前的加权和
-	vector<double> output;
 	vector<u32string> error;
+	vector<double> output;
+	vector<vector<double>> ha;
+	vector<vector<double>> hp;
+	double zhmr = 0.0;
 };
 
 #endif
