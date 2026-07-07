@@ -49,7 +49,7 @@ int N, int M) {
 		cout << "\n";
 		if constexpr (sfe) { cout << "开启要好模式后，无法显示进度条" << endl; }
 		double im = 0;
-		runc rc = run(c, input, neur, step, N, M, 0.05);
+		runc rc = run(c, input, neur, step, N, M, 0.3);
 		double mr = 0.0;
 		
 		double best_mse = 1e9;

@@ -72,11 +72,11 @@ inline runc run(initc& c,
 		rc.hp.push_back(pre);
 	}
 
-	// 输出层：加权求和加输出偏置，sigmoid 在外部应用
+	// 输出层：连接所有隐藏单元（含递归），sigmoid 在外部应用
 	rc.output.resize(output_neurons);
 	for (size_t i = 0; i < output_neurons; i++) {
 		double sum = 0.0;
-		for (size_t n = 0; n < feed_neurons; n++) { sum += op[n] * c.ow[i][n]; }
+		for (size_t n = 0; n < hidden; n++) { sum += op[n] * c.ow[i][n]; }
 		sum += c.ob[i];
 		rc.output[i] = sum;
 	}

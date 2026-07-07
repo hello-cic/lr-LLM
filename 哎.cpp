@@ -131,7 +131,7 @@ int main() {
 		int gen_count = 0;
 		const int max_gen = 50;
 		while (wch != ']' && gen_count < max_gen) {
-			runc rc = run(c, bin, neur, (int)bin.size(), 10, 10, 0.05);
+			runc rc = run(c, bin, neur, (int)bin.size(), 10, 10, 0.3);
 			/*for (size_t i = 0; i < rc.output.size(); i++) {
 				cout << rc.output[i] << endl;
 			}*/

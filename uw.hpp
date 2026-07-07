@@ -86,49 +86,50 @@ inline void uw(initc& c,
 	const size_t last_idx = static_cast<size_t>(step) - 1;
 	const std::vector<double>& last_h = ha[last_idx];
 
-	// 输出层权重与偏置更新
+	// 输出层权重与偏置更新（连接所有隐藏单元含递归）
 	for (size_t i = 0; i < output_neurons; i++) {
-		for (size_t j = 0; j < feed; j++) {
+		for (size_t j = 0; j < hidden; j++) {
 			c.ow[i][j] += lr * DA * r[i] * last_h[j];
 		}
 		c.ob[i] += lr * DA * r[i];
 	}
 
-	// 将输出误差线性投影回隐藏层，作为隐藏层更新方向
-	std::vector<double> hidden_reward(hidden, 0.0);
-	for (size_t j = 0; j < feed; j++) {
+	// 将输出误差投影回所有隐藏单元，作为最后时间步的隐藏层奖励
+	std::vector<double> hidden_reward_last(hidden, 0.0);
+	for (size_t j = 0; j < hidden; j++) {
 		double sum = 0.0;
 		for (size_t i = 0; i < output_neurons; i++) {
 			sum += r[i] * c.ow[i][j];
 		}
-		hidden_reward[j] = sum;
+		hidden_reward_last[j] = sum;
 	}
-	// 递归单元：通过隐藏层权重矩阵反向传播奖励信号
-	// 递归单元最终通过前馈单元影响输出，因此取前馈单元奖励的加权平均
-	if (feed > 0 && hidden > feed) {
-		double avg_ff_reward = 0.0;
-		for (size_t j = 0; j < feed; j++) { avg_ff_reward += std::abs(hidden_reward[j]); }
-		avg_ff_reward /= static_cast<double>(feed);
-		for (size_t j = feed; j < hidden; j++) {
+
+	// BPTT：误差沿时间反向传播，每个时间步拥有独立的 hidden_reward
+	std::vector<std::vector<double>> step_reward(step, std::vector<double>(hidden, 0.0));
+	step_reward[step - 1] = hidden_reward_last;
+	for (int t = step - 2; t >= 0; t--) {
+		const std::vector<double>& next_h = ha[t + 1];
+		for (size_t i = 0; i < hidden; i++) {
 			double sum = 0.0;
-			for (size_t k = 0; k < feed; k++) {
-				sum += hidden_reward[k] * c.hw[k][j];
+			for (size_t j = 0; j < hidden; j++) {
+				// 下一时刻单元 j 的误差通过 hw[j][i] 回传到当前时刻单元 i
+				sum += step_reward[t + 1][j] * (1.0 - next_h[j] * next_h[j]) * c.hw[j][i];
 			}
-			hidden_reward[j] = sum * 0.5 + avg_ff_reward * 0.3;
-			// 裁剪递归单元奖励，防止权重震荡时的噪声放大
-			hidden_reward[j] = std::max(-2.0, std::min(2.0, hidden_reward[j]));
+			step_reward[t][i] = sum * 0.5;
+			step_reward[t][i] = std::max(-2.0, std::min(2.0, step_reward[t][i]));
 		}
 	}
 
-	// 沿整个时间步累积更新输入层与隐藏层
+	// 沿整个时间步累积更新（每步使用独立的 BPTT 误差）
 	for (int t = 0; t < step; t++) {
 		const size_t cur = static_cast<size_t>(t);
 		const std::vector<double>& h = ha[cur];
 		const std::vector<double>& inp = input[cur];
+		const std::vector<double>& cur_reward = step_reward[t];
 
 		// 输入层权重与偏置更新
 		for (size_t i = 0; i < feed; i++) {
-			double post_dir = hidden_reward[i] * (1.0 - h[i] * h[i]); // tanh 导数
+			double post_dir = cur_reward[i] * (1.0 - h[i] * h[i]);
 			for (size_t j = 0; j < input_neurons && j < inp.size(); j++) {
 				c.iw[i][j] += lr * DA * post_dir * inp[j];
 			}
@@ -139,20 +140,18 @@ inline void uw(initc& c,
 		if (t > 0) {
 			const std::vector<double>& prev_h = ha[cur - 1];
 			for (size_t i = 0; i < hidden; i++) {
-				double post_dir = hidden_reward[i] * (1.0 - h[i] * h[i]);
+				double post_dir = cur_reward[i] * (1.0 - h[i] * h[i]);
 				for (size_t j = 0; j < hidden; j++) {
 					c.hw[i][j] += lr * DA * post_dir * prev_h[j];
 				}
-				// 前馈偏置已在输入层更新，此处仅更新递归部分偏置
 				if (i >= feed) {
 					c.b[i] += lr * DA * post_dir;
 				}
 			}
 		}
 		else {
-			// t=0 无前一时刻隐藏状态，仅更新递归部分偏置
 			for (size_t i = feed; i < hidden; i++) {
-				double post_dir = hidden_reward[i] * (1.0 - h[i] * h[i]);
+				double post_dir = cur_reward[i] * (1.0 - h[i] * h[i]);
 				c.b[i] += lr * DA * post_dir;
 			}
 		}
