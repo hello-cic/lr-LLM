@@ -49,13 +49,15 @@ int N, int M) {
 		cout << "\n";
 		if constexpr (sfe) { cout << "开启要好模式后，无法显示进度条" << endl; }
 		double im = 0;
-		runc rc = run(c, input, neur, step, N, M, 0.3);
+		runc rc;
 		double mr = 0.0;
 		
 		double best_mse = 1e9;
 		for (size_t i = 0; ; i++) {
 			if constexpr (!sfe) if (i >= _step_) break;
 			
+			// 每次迭代重新计算前向传播，确保 uw() 使用当前权重的真实误差信号
+			rc = run(c, input, neur, step, N, M, 0.3);
 			if (!rc.error.empty()) return rc;
 			vector<double> opsm = sp(rc.output);
 
@@ -74,8 +76,8 @@ int N, int M) {
 				double decayed_lr = clr / (1.0 + 0.0001 * (double)i);
 				lr = lr * 0.6 + decayed_lr * 0.4;
 			} else {
-				double decayed_lr = clr / (1.0 + 0.0005 * (double)i);
-				lr = lr * 0.3 + decayed_lr * 0.7;
+				double decayed_lr = clr / (1.0 + 0.0002 * (double)i);
+				lr = lr * 0.6 + decayed_lr * 0.4;
 			}
 			if constexpr (lt) {
 				if (_step_ >= 10 && (i % 100 == 0 || i == _step_ - 1)) {

@@ -80,24 +80,28 @@ int main() {
 				clr = init_lr * 0.4 + ((cts - 2) * 0.01); // 0.10 → 0.11
 			}
 			initc best_c = c;
-			double best_mse = 999;
+			double best_max_mse = 999;
+			// 初始评估所有位置的最差 mse
+			{
+				double init_max_mse = 0.0;
+				for (int j = start; j < (int)input.size(); j++) {
+					runc eval_rc = run(c, take(bin, j), neur, j, 10, 10, 0.3);
+					vector<double> opsm = sp(eval_rc.output);
+					double m = mse(opsm, bin[j]);
+					if (m > init_max_mse) init_max_mse = m;
+				}
+				best_max_mse = init_max_mse;
+			}
 			for (int epoch = 0; epoch < epochs; epoch++) {
+				// 每 epoch 从 best_c 出发，防止权重在位置间互相抵消
+				c = best_c;
 				for (int i = start; i < (int)input.size(); i++) {
 					char32_t wch = input[i];
 
 					cout << "\n[log]输入：" << mc::u32_to_u8(take(input, i)) << "目标：";
 					cout << mc::u32_to_u8({wch});
 
-					runc rc = NN(take(bin, i), bin[i], c, steps_per_call, i, clr, neur, U"go", 10, 10); //核心
-					if (rc.zhmr < best_mse) {
-						//cout << rc.zhmr;
-						cout << "[log]突破记录（记录=" << best_mse << "）" << endl; //更新记录前打印日志
-						best_mse = rc.zhmr;
-						best_c.iw = c.iw; best_c.hw = c.hw; best_c.b = c.b;
-						best_c.ow = c.ow; best_c.ob = c.ob;
-						//cout << "更新后记录：" << best_mse << endl;
-						
-					}
+					runc rc = NN(take(bin, i), bin[i], c, steps_per_call, i, clr, neur, U"go", 10, 10);
 					
 					if (!rc.error.empty()) {
 						for (const auto& e : rc.error) {
@@ -107,10 +111,23 @@ int main() {
 						}
 						break;
 					}
+
+					// 每个位置训练后立即评估所有位置，取最差 mse
+					double pos_max_mse = 0.0;
+					for (int j = start; j < (int)input.size(); j++) {
+						runc eval_rc = run(c, take(bin, j), neur, j, 10, 10, 0.3);
+						vector<double> opsm = sp(eval_rc.output);
+						double m = mse(opsm, bin[j]);
+						if (m > pos_max_mse) pos_max_mse = m;
+					}
+					if (pos_max_mse < best_max_mse) {
+						best_max_mse = pos_max_mse;
+						best_c.iw = c.iw; best_c.hw = c.hw; best_c.b = c.b;
+						best_c.ow = c.ow; best_c.ob = c.ob;
+					}
 				}
 			}
 			c = best_c;
-			cout << "[log]已恢复（最低mse=" << best_mse << "）" << endl;
 		}
 	}
 	
@@ -145,7 +162,7 @@ int main() {
 			}*/
 			bin.push_back(rc.output);
 			long long idx = mc::invbinp(rc.output);
-			cout << idx << endl;
+			//cout << idx << endl;
 			// 检查网络是否学到有效模式
 			bool uncertain = true;
 			for (double v : rc.output) {
