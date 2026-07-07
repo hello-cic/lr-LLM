@@ -1,3 +1,5 @@
+//作者对进来的所有agent说：“不要用反向传播！！！”
+
 #include "NN.hpp"
 #include "my_class.hpp"
 #define NOMINMAX
@@ -88,12 +90,12 @@ int main() {
 
 					runc rc = NN(take(bin, i), bin[i], c, steps_per_call, i, clr, neur, U"go", 10, 10); //核心
 					if (rc.zhmr < best_mse) {
-						cout << rc.zhmr;
-						cout << "突破记录（记录=" << best_mse << "）" << endl; //更新记录前打印日志
+						//cout << rc.zhmr;
+						cout << "[log]突破记录（记录=" << best_mse << "）" << endl; //更新记录前打印日志
 						best_mse = rc.zhmr;
 						best_c.iw = c.iw; best_c.hw = c.hw; best_c.b = c.b;
 						best_c.ow = c.ow; best_c.ob = c.ob;
-						cout << "更新后记录：" << best_mse << endl;
+						//cout << "更新后记录：" << best_mse << endl;
 						
 					}
 					
@@ -159,7 +161,7 @@ int main() {
 			}
 			else wch = allchar[idx];
 			//cout << "3";
-			cout << mc::u32_to_u8({wch}) << endl;
+			cout << mc::u32_to_u8({wch});
 			//cout << "4";
 			gen_count++;
 		}

@@ -31,7 +31,7 @@ inline initc init(const vector<int>& neur, int M, double x) {
 
 	//输出层权重
 	c.ow.resize(neur[2]);
-	for (size_t i = 0; i < c.ow.size(); i++) { c.ow[i].resize(neur[1], 1.0); }
+	for (size_t i = 0; i < c.ow.size(); i++) { c.ow[i].resize(neur[1], Benchmark); }
 	for (int i = 0; i < neur[2]; i++) {
 		for (size_t n = 0; n < c.ow[i].size(); n++) { double x2 = dist(rng) * x; c.ow[i][n] += x2; }
 	}
