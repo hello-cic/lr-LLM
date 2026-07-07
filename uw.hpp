@@ -50,18 +50,26 @@ inline void uw(initc& c,
 	const std::vector<std::vector<double>>& hp,
 	const std::vector<double>& output,
 	const std::vector<int>& neur, int step, const std::vector<double>& tv, int M, int N,
-	double& lr) {
+	double& lr, double progress = 0.0) {
 	const size_t hidden = neur[1];
 	const size_t feed = hidden - M;
 	const size_t output_neurons = neur[2];
 	const size_t input_neurons = neur[0];
 
 	//打鸡血操作：乘性调整 + 上限封顶，避免绝对数值累加导致的过冲震荡
+	// 训练后期 (progress>0.7) 抑制鸡血，避免在最优点附近因 mse 波动反复放大 lr 导致震荡
 	double cur_mse = mse(output, tv);
 	double base_lr = lr; // 记住进入 uw 时的基准 lr（已在外层做了衰减）
-	if (cur_mse > 2.5)      lr *= 1.5;
-	else if (cur_mse > 1.0) lr *= 1.2;
-	lr = std::min(lr, base_lr * 3.0); // 封顶 3 倍基准，防止权重一步跳飞
+	if (progress < 0.7) {
+		if (cur_mse > 2.5)      lr *= 1.5;
+		else if (cur_mse > 1.0) lr *= 1.2;
+		lr = std::min(lr, base_lr * 3.0); // 封顶 3 倍基准
+	} else {
+		// 后期：大幅削弱鸡血，仅极端情况微调，避免破坏精细收敛
+		if (cur_mse > 3.0)      lr *= 1.08;
+		else if (cur_mse > 1.5) lr *= 1.03;
+		lr = std::min(lr, base_lr * 1.3); // 封顶 1.3 倍，严格限制后期波动
+	}
 
 	// 全局多巴胺强度，映射到 [0,1]，预测越好强度越高
 	const double dim = static_cast<double>(std::min(output.size(), tv.size()));
