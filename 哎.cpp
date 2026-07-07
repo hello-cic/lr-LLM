@@ -49,7 +49,7 @@ int main() {
     SetConsoleOutputCP(CP_UTF8);  // 输出 UTF-8
 	vector<char32_t> allchar;
 	vector<int> neur = { 10 , 20 , 10 };
-	initc c = init(neur, 10, 0.25); //填N
+	initc c = init(neur, 10, Rand); //填N
 	for (;;) { //或while(true)
 		std::string u8input;
 		cout << "训练数据（输入“<end>”结束训练）："; if (!getline(cin, u8input) || u8input == "<end>") { break; }
@@ -59,28 +59,33 @@ int main() {
 		vector<vector<double>> bin;
 		for (size_t i = 0; i < input.size(); i++) {
 			if (findp(allchar, input[i]) == -1) { allchar.push_back(input[i]); }
-			bin.push_back(vitovd(mc::bin(findp(allchar, input[i]))));
-			bin[i].insert(bin[i].begin(), neur[0] - bin[i].size(), 0); //少的补上，防止越界
+			int ci = findp(allchar, input[i]);
+			if (ci >= neur[0]) ci = neur[0] - 1;
+			bin.push_back(vitovd(mc::binp(ci)));
+			bin[i].resize(neur[0], 0);
 		}
 		// 交替训练不同长度序列，缓解灾难性遗忘
 		int start = std::max(1, go_index); // step=0 时 ha 为空，uw 中无法更新
-		const int epochs = 200;
-		const int steps_per_call = 100;
-		for (int epoch = 0; epoch < epochs; epoch++) {
-			for (int i = start; i < (int)input.size(); i++) {
-				wchar_t wch = (wchar_t)input[i];
+		
+		for (int cts = 0; cts < total_steps; cts++) {
+			double clr = init_lr + (cts * 0.9);
+			for (int epoch = 0; epoch < epochs; epoch++) {
+				for (int i = start; i < (int)input.size(); i++) {
+					wchar_t wch = (wchar_t)input[i];
 
-				cout << "\n[log]输入：" << mc::u32_to_u8(take(input, i)) << "目标：";
-				std::wcout << wch; //因为作者不知道怎么再cout里加宽字符
+					cout << "\n[log]输入：" << mc::u32_to_u8(take(input, i)) << "目标：";
+					std::wcout << wch; //因为作者不知道怎么再cout里加宽字符
 
-				runc rc = NN(take(bin, i), bin[i], c, steps_per_call, i, neur, U"go", 10, 10); //核心
-				if (!rc.error.empty()) {
-					for (const auto& e : rc.error) {
-						std::cerr << "NN 错误：";
-						for (char32_t ch : e) { std::cerr << static_cast<char>(ch); }
-						std::cerr << std::endl;
+					runc rc = NN(take(bin, i), bin[i], c, steps_per_call, i, clr, neur, U"go", 10, 10); //核心
+
+					if (!rc.error.empty()) {
+						for (const auto& e : rc.error) {
+							std::cerr << "NN 错误：";
+							for (char32_t ch : e) { std::cerr << static_cast<char>(ch); }
+							std::cerr << std::endl;
+						}
+						break;
 					}
-					break;
 				}
 			}
 		}
@@ -96,8 +101,10 @@ int main() {
 		vector<vector<double>> bin;
 		for (size_t i = 0; i < input.size(); i++) {
 			if (findp(allchar, input[i]) == -1) { allchar.push_back(input[i]); }
-			bin.push_back(vitovd(mc::bin(findp(allchar, input[i]))));
-			bin[i].resize(neur[0]);
+			int ci = findp(allchar, input[i]);
+			if (ci >= neur[0]) ci = neur[0] - 1;
+			bin.push_back(vitovd(mc::binp(ci)));
+			bin[i].resize(neur[0], 0);
 		}
 		wchar_t wch = ' ';
 		int gen_count = 0;
@@ -114,7 +121,7 @@ int main() {
 				cout << rc.output[i] << endl;
 			}
 			bin.push_back(rc.output);
-			long long idx = mc::invbin(rc.output);
+			long long idx = mc::invbinp(rc.output);
 			cout << idx << endl;
 			// 检查网络是否学到有效模式
 			bool uncertain = true;

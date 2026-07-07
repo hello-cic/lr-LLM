@@ -6,6 +6,7 @@ using std::string;
 using std::u32string;
 
 #include <algorithm>
+using std::find;
 
 #include <vector>
 
@@ -78,6 +79,14 @@ public:
         return result;
     }
 
+    static std::vector<int> binp(int input) {
+        if (input < 0) return {1};
+        std::vector<int> retval(input + 1, 0);
+        retval[input] = 1;
+        return retval;
+    }
+
+
     static long long invbin(const std::vector<double>& bits) {
         long long decimal = 0;
         for (double bit : bits) {
@@ -87,6 +96,13 @@ public:
         }
 
         return decimal;
+    }
+
+    static long long invbinp(const std::vector<double>& bits) {
+        if (bits.empty()) return -1;
+        auto it = std::max_element(bits.begin(), bits.end());
+        if (*it < 0.5) return -1;
+        return static_cast<long long>(it - bits.begin());
     }
 };
 

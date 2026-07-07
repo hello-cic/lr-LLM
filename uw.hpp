@@ -10,7 +10,7 @@ inline double nyes(const vector<double>& p, const vector<double>& tv) {
 	size_t n = std::min(p.size(), tv.size());
 	for (size_t i = 0; i < n; i++) {
 		// 每个输出维度：预测完全正确为 +1，完全错误为 -1
-		double d = 1.0 - 2.0 * std::abs(tv[i] - p[i]);
+		double d = 1.5 - 3.0 * std::abs(tv[i] - p[i]);
 		sum += d;
 	}
 	return sum;
@@ -54,10 +54,14 @@ inline void uw(initc& c,
 	const size_t output_neurons = neur[2];
 	const size_t input_neurons = neur[0];
 
+	//打鸡血操作
+	if (mse(output, tv) > 2.5) lr += 0.8; //兜底 
+	if (mse(output, tv) > 1.0) lr += 0.35;
+
 	// 全局多巴胺强度，映射到 [0,1]，预测越好强度越高
 	const double dim = static_cast<double>(std::min(output.size(), tv.size()));
 	double yes = nyes(output, tv);
-	double DA = (std::tanh(yes / dim) + 1.0) * 0.25;
+	double DA = (std::tanh(yes / dim) + 1.0) * 0.5;
 
 	// 输出层局部误差方向
 	vector<double> r(output_neurons, 0.0);

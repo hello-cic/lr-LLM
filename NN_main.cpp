@@ -39,12 +39,12 @@ static inline vector<double> sp(const vector<double>& x) {
 }
 
 runc NN(const vector<vector<double>>& input, const vector<double>& tv, initc& c,
-size_t _step_, int step, const vector<int>& neur, u32string m,
-	int N, int M) {
+size_t _step_, int step, double& clr, const vector<int>& neur, u32string m,
+int N, int M) {
 	if (m == U"go") {
 		vector<double> mrs;
 		mrs.reserve(_step_);
-		double lr = init_lr;
+		double lr = clr;
 		double se = 0.0;
 		cout << "\n";
 		double im = 0;
@@ -73,12 +73,12 @@ size_t _step_, int step, const vector<int>& neur, u32string m,
 			}
 			else {
 				if constexpr (sfe) { cout << "开启要好模式后，无法显示进度条\r"; }
-				else { ppb((int)i, (int)_step_); }
+				else { ppb((int)i + 1, (int)_step_); }
 			}
 			if constexpr (ee) {
 				if constexpr (sfe) {
 					if (mr < 0.02 || mr <= im - 6.0) {
-						cout << "\n[log]提前结束（第" << i << "次时，当前mse=" << mr << "）" << endl;
+						cout << "\n[log]提前结束（第" << i << "次时，当前mse=" << mr << "，yes=" << nyes(opsm, tv) << "）" << endl;
 						break;
 					}
 				}
@@ -94,6 +94,7 @@ size_t _step_, int step, const vector<int>& neur, u32string m,
 		cout << "[log]本段平均mse结果= " << se / mrs.size();
 		if constexpr (!ee) { cout << "，当前mse=" << mrs[mrs.size() - 1]; }
 		cout << "\n";
+		clr = lr;
 	}
 	else if (m == U"end") { cout << "结束......"; return runc(); }
 	else { runc rc; rc.error.push_back(U"未知模式"); return rc; }
