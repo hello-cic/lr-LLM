@@ -108,7 +108,7 @@ int main() {
 			bin.push_back(vitovd(mc::binp(ci)));
 			bin[i].resize(neur[0], 0);
 		}
-		wchar_t wch = ' ';
+		char32_t wch = U' ';
 		int gen_count = 0;
 		const int max_gen = 50;
 		while (wch != ']' && gen_count < max_gen) {
