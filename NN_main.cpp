@@ -46,18 +46,18 @@ int N, int M) {
 		mrs.reserve(_step_);
 		double lr = clr;
 		double se = 0.0;
-		cout << "\n";
+		if constexpr (ol) cout << "\n";
 		if constexpr (sfe) { cout << "开启要好模式后，无法显示进度条" << endl; }
 		double im = 0;
 		runc rc;
 		double mr = 0.0;
-		
+
 		double best_mse = 1e9;
 		for (size_t i = 0; ; i++) {
 			if constexpr (!sfe) if (i >= _step_) break;
-			
+
 			// 每次迭代重新计算前向传播，确保 uw() 使用当前权重的真实误差信号
-			rc = run(c, input, neur, step, N, M, 0.3);
+			rc = run(c, input, neur, step, N, M, trr);
 			if (!rc.error.empty()) return rc;
 			vector<double> opsm = sp(rc.output);
 
@@ -68,18 +68,19 @@ int N, int M) {
 			if (i == 0) im = mr;
 			mrs.push_back(mr);
 			se += mr;
-			
+
 
 			// EMA 融合：鸡血 boost 部分延续到下一轮，避免"过冲→不动→过冲"锯齿
 			// 后期使用更激进的衰减，快速将 lr 压低到精细收敛区间
 			if (progress < 0.7) {
 				double decayed_lr = clr / (1.0 + 0.0001 * (double)i);
 				lr = lr * 0.6 + decayed_lr * 0.4;
-			} else {
+			}
+			else {
 				double decayed_lr = clr / (1.0 + 0.0002 * (double)i);
 				lr = lr * 0.6 + decayed_lr * 0.4;
 			}
-			if constexpr (lt) {
+			if constexpr (lt && ol) {
 				if (_step_ >= 10 && (i % 100 == 0 || i == _step_ - 1)) {
 					double yes = nyes(opsm, tv);
 					cout << "[tmp-log]mse = " << mr << "\tyes = " << yes
@@ -88,28 +89,30 @@ int N, int M) {
 				}
 			}
 			else {
-				if constexpr (!sfe) { ppb((int)i + 1, (int)_step_); }
+				if constexpr ((!sfe) && ol) { ppb((int)i + 1, (int)_step_); }
 			}
 			if constexpr (ee) {
 				if constexpr (sfe) {
 					if (mr < tvm || mr <= im * 0.01) {
-						cout << "\n[log]提前结束（第" << i << "次时，当前mse=" << mr << "，yes=" << nyes(opsm, tv) << "）" << endl;
+						if constexpr (ol) cout << "\n[log]提前结束（第" << i << "次时，当前mse=" << mr << "，yes=" << nyes(opsm, tv) << "）" << endl;
 						break;
 					}
 				}
 				else {
 					if ((i > 30 && mr < 0.25) || mr <= im * 0.01) {
-						cout << "\n[log]提前结束（第" << i << "次时，当前mse=" << mr << "）" << endl;
+						if constexpr (ol) cout << "\n[log]提前结束（第" << i << "次时，当前mse=" << mr << "）" << endl;
 						break;
 					}
 				}
-				
+
 			}
 		}
-		if constexpr (!ee) { cout << "\n"; }
-		cout << "[log]本段平均mse结果= " << se / mrs.size();
-		if constexpr (!ee) { cout << "，当前mse=" << mrs[mrs.size() - 1]; }
-		cout << "\n";
+		if constexpr (ol) {
+			if constexpr (!ee) { cout << "\n"; }
+			cout << "[log]本段平均mse结果= " << se / mrs.size();
+			if constexpr ((!ee)) { cout << "，当前mse=" << mrs[mrs.size() - 1]; }
+			cout << "\n";
+		}
 		
 		clr = lr;
 

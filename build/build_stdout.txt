@@ -1,0 +1,9 @@
+适用于 .NET Framework MSBuild 版本 18.7.8+1ac568fee
+
+  1>Checking Build System
+  Building Custom Rule F:/哎/CPU/VS版/CMakeLists.txt
+  哎.cpp
+  NN_main.cpp
+  正在生成代码...
+  AI.vcxproj -> F:\哎\CPU\VS版\build\Release\AI.exe
+  Building Custom Rule F:/哎/CPU/VS版/CMakeLists.txt
