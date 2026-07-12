@@ -177,9 +177,15 @@ int main() {
 	for (;;) { // 外层循环：推理中输入 /exit 可返回此处继续训练
 	for (;;) { //或while(true)
 		std::string u8input;
-		cout << "训练数据（输入“<end>”结束训练，/init重新初始化）："; if (!getline(cin, u8input)) { break; }
+		cout << "训练数据（输入“<end>”结束训练，/init重新初始化，/save保存，/read读取）："; if (!getline(cin, u8input)) { break; }
 		if (u8input == "<end>") { break; }
 		if (u8input == "/init") { c = init(neur, 10, Rand); allchar.clear(); save_model(c, allchar, neur); std::cout << "[保存] 参数已初始化并保存。" << std::endl; continue; }
+		if (u8input == "/save") { save_model(c, allchar, neur); continue; }
+		if (u8input == "/read") {
+			if (load_model(c, allchar, neur)) { std::cout << "[读取] 模型参数已加载。" << std::endl; }
+			else { std::cout << "[读取] 未找到模型文件，无法加载。" << std::endl; }
+			continue;
+		}
 		bool train_eof = cin.eof();
 		u32string input = mc::utf8_to_u32(u8input);
 		int go_index; cout << "开始训练字符："; if (!(cin >> go_index)) { break; } cin.ignore();
@@ -261,10 +267,16 @@ int main() {
 	for (;;) {
 		string u8input;
 		u32string input;
-		cout << "用户（/init重新初始化，/exit返回训练）：";
+		cout << "用户（/init重新初始化，/exit返回训练，/save保存，/read读取）：";
 		if (!getline(cin, u8input)) { break; }
 		if (u8input == "/init") { c = init(neur, 10, Rand); allchar.clear(); save_model(c, allchar, neur); std::cout << "[保存] 参数已初始化并保存。" << std::endl; continue; }
 		if (u8input == "/exit") { back_to_train = true; break; }
+		if (u8input == "/save") { save_model(c, allchar, neur); continue; }
+		if (u8input == "/read") {
+			if (load_model(c, allchar, neur)) { std::cout << "[读取] 模型参数已加载。" << std::endl; }
+			else { std::cout << "[读取] 未找到模型文件，无法加载。" << std::endl; }
+			continue;
+		}
 		bool user_eof = cin.eof();
 		input = mc::utf8_to_u32(u8input) + U"|";
 		vector<vector<double>> bin;
