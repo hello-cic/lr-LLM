@@ -215,7 +215,7 @@ int main() {
 				}
 				best_max_mse = init_max_mse;
 			}
-			for (size_t i = 0; i < times; i++) {
+			for (size_t ti = 0; ti < times; ti++) {
 				for (int epoch = 0; epoch < epochs; epoch++) {
 					// 每 epoch 从 best_c 出发，防止权重在位置间互相抵消
 					c = best_c;
@@ -279,20 +279,16 @@ int main() {
 		int gen_count = 0;
 		const int max_gen = 50;
 		//wch != ']'可有可无
-		while (wch != ']' && gen_count < max_gen) {
+		while (wch != U']' && gen_count < max_gen) {
 			runc rc = run(c, bin, neur, (int)bin.size(), 10, 10, rrr);
-			/*for (size_t i = 0; i < rc.output.size(); i++) {
-				cout << rc.output[i] << endl;
-			}*/
-			//cout << "/" << endl;
-			//rc.output = softmax(rc.output);
 			rc.output = sp(rc.output);
-			/*for (size_t i = 0; i < rc.output.size(); i++) {
-				cout << rc.output[i] << endl;
-			}*/
 			char32_t ar = assistive(allchar, rc.output);
+			wch = ar;
+			gen_count++;
 			std::wcout << (wchar_t)ar << endl;
-			bin.push_back(mc::vitovd(mc::invbinp(std::find(allchar.begin(), allchar.end(), ar))));
+			auto it = std::find(allchar.begin(), allchar.end(), ar);
+			int idx = (int)(it - allchar.begin());
+			bin.push_back(mc::vitovd(mc::binp(idx)));
 		}
 		if (gen_count >= max_gen && wch != U']') {
 			std::cerr << "[提示] 达到最大生成长度，停止生成。" << endl;

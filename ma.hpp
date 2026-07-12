@@ -30,7 +30,9 @@ char32_t assistive(const vector<char32_t>& allchar, const std::vector<double>& n
 	//生成index
 	std::mt19937 rng(std::random_device{}());
 	zigc gen(rng, 0.85, 0.2);
-	int index = gen();  // 调用 operator()
+	int index = gen();
+	if (index >= (int)indexed.size()) index = (int)indexed.size() - 1;
+	if (index < 0) index = 0;
 
 	auto& top = indexed[index];
 
