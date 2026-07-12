@@ -8,13 +8,14 @@
 
 char32_t assistive(const vector<char32_t>& allchar, const std::vector<double>& nnop) {
 	const size_t size = allchar.size();
+	if (size == 0) return U'?';
 	std::vector<std::vector<double>> charbin(size); //每个字符的编号
 	for (size_t i = 0; i < size; i++) { charbin[i] = mc::vitovd(mc::binp(i)); }
 
 	std::vector<double> charsim(size); //每个字符的相似度（点积）
 	for (size_t i = 0; i < size; i++) {
 		double sum = 0.0;
-		for (size_t n = 0; n < nnop.size(); n++) { sum += charbin[i][n] * nnop[n]; }
+		for (size_t n = 0; n < nnop.size() && n < charbin[i].size(); n++) { sum += charbin[i][n] * nnop[n]; }
 		charsim[i] = sum;
 	}
 
