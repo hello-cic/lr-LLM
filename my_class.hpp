@@ -123,29 +123,18 @@ public:
 class zigc {
     std::mt19937& rng;
     double p_zero;
-    double p_geom;
     std::uniform_real_distribution<double> uniform;
-    std::geometric_distribution<int> geom;
+    std::uniform_int_distribution<int> unif;  // 1~10 均匀
 
 public:
-    zigc(std::mt19937& rng_,
-        double p_zero_,
-        double p_geom_)
-        : rng(rng_)
-        , p_zero(p_zero_)
-        , p_geom(p_geom_)
-        , uniform(0.0, 1.0)
-        , geom(p_geom_)
-    {
+    zigc(std::mt19937& rng_, double p_zero_)
+        : rng(rng_), p_zero(p_zero_),
+        uniform(0.0, 1.0), unif(1, 10) {
     }
 
     int operator()() {
-        if (uniform(rng) < p_zero) {
-            return 0;              // 85% 概率
-        }
-        else {
-            return 1 + geom(rng);  // 15% 概率: 1, 2, 3, ...
-        }
+        if (uniform(rng) < p_zero) return 0;   // 85%
+        return unif(rng);                       // 15%：1~10 等概率
     }
 };
 
