@@ -21,7 +21,7 @@ char32_t assistive(const vector<char32_t>& allchar, const std::vector<double>& n
 
 	//{值, 原始索引}
 	std::vector<std::pair<double, int>> indexed;
-	for (int i = 0; i < charsim.size(); ++i) {
+	for (size_t i = 0; i < charsim.size(); ++i) {
 		indexed.emplace_back(charsim[i], i);
 	}
 
@@ -30,7 +30,7 @@ char32_t assistive(const vector<char32_t>& allchar, const std::vector<double>& n
 
 	//生成index
 	std::mt19937 rng(std::random_device{}());
-	zigc gen(rng, 0.85, 0.2);
+	zigc gen(rng, 0.85);
 	int index = gen();
 	if (index >= (int)indexed.size()) index = (int)indexed.size() - 1;
 	if (index < 0) index = 0;
