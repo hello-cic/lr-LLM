@@ -168,17 +168,24 @@ int main() {
     SetConsoleOutputCP(CP_UTF8);  // 输出 UTF-8
 	vector<char32_t> allchar;
 	vector<int> neur = { 10 , 20 , 10 };
+	int N = 10;
+	int M = 10;
 	initc c;
-	if (!load_model(c, allchar, neur)) {
-		c = init(neur, 10, Rand); //填N
-	} else {
-		std::cout << "[加载] 已加载保存的模型参数。" << std::endl;
-	}
+	#if 0
+	    if (!load_model(c, allchar, neur)) {
+			c = init(neur, 10, Rand); //填N
+		} else {
+			cout << "[初始化] 已加载保存的模型参数。" << endl;
+		}
+	#else
+		c = init(neur, M, Rand);
+		cout << "[初始化] 已初始化模型参数。" << endl;
+	#endif
 	for (;;) { // 外层循环：推理中输入 /exit 可返回此处继续训练
 	for (;;) { //或while(true)
 		std::string u8input;
-		cout << "训练数据（输入“<end>”结束训练，/init重新初始化，/save保存，/read读取）："; if (!getline(cin, u8input)) { break; }
-		if (u8input == "<end>") { break; }
+		cout << "训练数据（输入/end结束训练，/init重新初始化，/save保存，/read读取）："; if (!getline(cin, u8input)) { break; }
+		if (u8input == "/end") { break; }
 		if (u8input == "/init") { c = init(neur, 10, Rand); allchar.clear(); save_model(c, allchar, neur); std::cout << "[保存] 参数已初始化并保存。" << std::endl; continue; }
 		if (u8input == "/save") { save_model(c, allchar, neur); continue; }
 		if (u8input == "/read") {
@@ -214,7 +221,7 @@ int main() {
 			{
 				double init_max_mse = 0.0;
 				for (int j = start; j < (int)input.size(); j++) {
-					runc eval_rc = run(c, take(bin, j), neur, j, 10, 10, 0.38);
+					runc eval_rc = run(c, take(bin, j), neur, j, N, M, 0.38);
 					vector<double> opsm = sp(eval_rc.output);
 					double m = mse(opsm, bin[j]);
 					if (m > init_max_mse) init_max_mse = m;
@@ -244,7 +251,7 @@ int main() {
 						// 每个位置训练后立即评估所有位置，取最差 mse
 						double pos_max_mse = 0.0;
 						for (int j = start; j < (int)input.size(); j++) {
-							runc eval_rc = run(c, take(bin, j), neur, j, 10, 10, 0.3);
+							runc eval_rc = run(c, take(bin, j), neur, j, N, M, 0.3);
 							vector<double> opsm = sp(eval_rc.output);
 							double m = mse(opsm, bin[j]);
 							if (m > pos_max_mse) pos_max_mse = m;
@@ -261,7 +268,7 @@ int main() {
 		}
 	}
 	
-	save_model(c, allchar, neur);
+	cout << "[保存] 如需保存，请输入/save。" << endl;
 
 	bool back_to_train = false;
 	for (;;) {
@@ -292,7 +299,7 @@ int main() {
 		const int max_gen = 50;
 		//wch != ']'可有可无
 		while (wch != U']' && gen_count < max_gen) {
-			runc rc = run(c, bin, neur, (int)bin.size(), 10, 10, rrr);
+			runc rc = run(c, bin, neur, (int)bin.size(), N, M, rrr);
 			rc.output = sp(rc.output);
 			char32_t ar = assistive(allchar, rc.output);
 			wch = ar;

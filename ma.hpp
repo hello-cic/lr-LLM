@@ -40,8 +40,10 @@ char32_t assistive(const vector<char32_t>& allchar, const std::vector<double>& n
 	double val = top.first;
 	int idx = top.second;
 	char32_t output = allchar[idx];
-	std::cout << "使用的参数是第" << index << "名像RNN输出的，TA的相似度是" << val << "TA是";
-	std::wcout << (wchar_t)output << std::endl;
+	if constexpr (sl == true) {
+		std::cout << "使用的参数是第" << index << "名像RNN输出的，TA的相似度是" << val << "，TA是";
+		std::wcout << (wchar_t)output << std::endl;
+	}
 	return output;
 }
 

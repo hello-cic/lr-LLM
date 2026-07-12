@@ -23,5 +23,6 @@ constexpr double trr = 0.33; //训练时记忆率
 
 //运行时
 constexpr double rrr = 0.35; //运行时记忆率
+constexpr bool sl = false;
 
 #endif
