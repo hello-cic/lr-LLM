@@ -304,7 +304,8 @@ int main() {
 			char32_t ar = assistive(allchar, rc.output);
 			wch = ar;
 			gen_count++;
-			std::wcout << (wchar_t)ar << std::flush;
+			if (ar == U']') { cout << endl; break; }
+			else std::wcout << (wchar_t)ar << std::flush;
 			auto it = std::find(allchar.begin(), allchar.end(), ar);
 			int idx = (int)(it - allchar.begin());
 			bin.push_back(mc::vitovd(mc::binp(idx)));
