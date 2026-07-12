@@ -12,6 +12,8 @@ using std::find;
 
 #include <iostream>
 
+#include <random>
+
 class mc {
 public:
     static u32string utf8_to_u32(const string& s) {
@@ -103,6 +105,47 @@ public:
         auto it = std::max_element(bits.begin(), bits.end());
         if (*it < 0.5) return -1;
         return static_cast<long long>(it - bits.begin());
+    }
+
+    static std::vector<double> vitovd(std::vector<int> input) {
+        std::vector<double> output(input.size());
+        for (size_t i = 0; i < input.size(); i++) {
+            output[i] = static_cast<double>(input[i]);
+        }
+        return output;
+    }
+};
+
+
+// 零膨胀几何分布：P(X=0)=0.85，其余按几何分布产生 1,2,3,...
+
+
+class zigc {
+    std::mt19937& rng;
+    double p_zero;
+    double p_geom;
+    std::uniform_real_distribution<double> uniform;
+    std::geometric_distribution<int> geom;
+
+public:
+    zigc(std::mt19937& rng_,
+        double p_zero_,
+        double p_geom_)
+        : rng(rng_)
+        , p_zero(p_zero_)
+        , p_geom(p_geom_)
+        , uniform(0.0, 1.0)
+        , geom(p_geom_)
+    {
+    }
+
+    int operator()() {
+        if (uniform(rng) < p_zero) {
+            return 0;              // 85% 概率
+        }
+        else {
+            return 1 + geom(rng);  // 15% 概率: 1, 2, 3, ...
+        }
     }
 };
 

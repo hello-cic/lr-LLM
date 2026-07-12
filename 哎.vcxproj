@@ -147,6 +147,7 @@
     <ClCompile Include="哎.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ma.hpp" />
     <ClInclude Include="NN.hpp" />
     <ClInclude Include="NN_main.hpp" />
     <ClInclude Include="yp.hpp" />

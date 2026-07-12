@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <fstream>
 #include <cstdint>
+#include "ma.hpp"
 
 using std::cout;
 using std::cin;
@@ -41,13 +42,7 @@ static u32string take(const u32string& a, int b) {
 	return ret;
 }
 
-static vector<double> vitovd(vector<int> input) {
-	vector<double> output(input.size());
-	for (size_t i = 0; i < input.size(); i++) {
-		output[i] = static_cast<double>(input[i]);
-	}
-	return output;
-}
+
 
 // ---- 参数保存与加载 ----
 static const char* MODEL_FILE = "model_params.txt";
@@ -193,7 +188,7 @@ int main() {
 			if (findp(allchar, input[i]) == -1) { allchar.push_back(input[i]); }
 			int ci = findp(allchar, input[i]);
 			if (ci >= neur[0]) ci = neur[0] - 1;
-			bin.push_back(vitovd(mc::binp(ci)));
+			bin.push_back(mc::vitovd(mc::binp(ci)));
 			bin[i].resize(neur[0], 0);
 		}
 		// 交替训练不同长度序列，缓解灾难性遗忘
@@ -277,7 +272,7 @@ int main() {
 			if (findp(allchar, input[i]) == -1) { allchar.push_back(input[i]); }
 			int ci = findp(allchar, input[i]);
 			if (ci >= neur[0]) ci = neur[0] - 1;
-			bin.push_back(vitovd(mc::binp(ci)));
+			bin.push_back(mc::vitovd(mc::binp(ci)));
 			bin[i].resize(neur[0], 0);
 		}
 		char32_t wch = U' ';
@@ -295,33 +290,12 @@ int main() {
 			/*for (size_t i = 0; i < rc.output.size(); i++) {
 				cout << rc.output[i] << endl;
 			}*/
-			bin.push_back(rc.output);
-			long long idx = mc::invbinp(rc.output);
-			//cout << idx << endl;
-			// 检查网络是否学到有效模式
-			bool uncertain = true;
-			for (double v : rc.output) {
-				if (std::abs(v - 0.5) > 0.15) { uncertain = false; break; }
-			}
-			if (uncertain) {
-				std::cerr << "[提示] 网络输出不确定，输出占位符。" << std::endl;
-				wch = U'?';
-			}
-			else if (idx < 0 || idx >= (long long)allchar.size()) {
-				std::cerr << "[提示] 生成的字符编号越界，输出占位符。" << std::endl;
-				wch = U'?';
-			}
-			else if (allchar[idx] != ']') {
-				wch = allchar[idx];
-				//cout << "3";
-				cout << mc::u32_to_u8({ wch });
-			}
-			else { cout << endl; break; }
-			//cout << "4";
-			gen_count++;
+			char32_t ar = assistive(allchar, rc.output);
+			std::wcout << (wchar_t)ar << endl;
+			bin.push_back(mc::vitovd(mc::invbinp(std::find(allchar.begin(), allchar.end(), ar))));
 		}
 		if (gen_count >= max_gen && wch != U']') {
-			std::cerr << "[提示] 达到最大生成长度，停止生成。" << std::endl;
+			std::cerr << "[提示] 达到最大生成长度，停止生成。" << endl;
 		}
 		if (user_eof) { break; }
 	}
