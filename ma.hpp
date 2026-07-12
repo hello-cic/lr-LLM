@@ -10,7 +10,7 @@ char32_t assistive(const vector<char32_t>& allchar, const std::vector<double>& n
 	const size_t size = allchar.size();
 	if (size == 0) return U'?';
 	std::vector<std::vector<double>> charbin(size); //每个字符的编号
-	for (size_t i = 0; i < size; i++) { charbin[i] = mc::vitovd(mc::binp(i)); }
+	for (size_t i = 0; i < size; i++) { charbin[i] = mc::vitovd(mc::binp(static_cast<int>(i))); }
 
 	std::vector<double> charsim(size); //每个字符的相似度（点积）
 	for (size_t i = 0; i < size; i++) {
@@ -22,7 +22,7 @@ char32_t assistive(const vector<char32_t>& allchar, const std::vector<double>& n
 	//{值, 原始索引}
 	std::vector<std::pair<double, int>> indexed;
 	for (size_t i = 0; i < charsim.size(); ++i) {
-		indexed.emplace_back(charsim[i], i);
+		indexed.emplace_back(charsim[i], static_cast<int>(i));
 	}
 
 	//按值降序排序
