@@ -1,0 +1,32 @@
+﻿中文：
+	训练：
+		输入的语法：
+			“训练数据”：
+				输入示例：a|b]
+				“a”的意思：输入a时
+				‘|’的意思：|的前面是输入，后面是输出
+				“b]”的意思（跟前面的合起来）：
+					先说“b”的意思：“输入a时输出b”
+					再说‘]’的意思：“ta代表RNN（模型）输出完毕了”
+			“开始训练字符”：
+				输入示例：2
+				意思：“你看，假如你输入的训练数据是“a|b]”。‘|’在第二个字符（字），所以填“2”。”
+		输入完后回车，等待一次训练完成。然后先输入“/save”（因为要保存训练数据），再输入“/end”（输入ta可以进入对话模式）。
+	对话：
+		输入你要跟他说的话，他就会回复你。	
+English:
+	Training:
+		Input grammar:
+			"Training data":
+				Input example: a|b]
+				Meaning of "a": when a is input
+				Meaning of "|": the part before | is input, the part after | is output
+				Meaning of "b]" (combined with the previous part):
+					First, meaning of "b": "When a is input, b is output"
+					Then, meaning of ']': "It indicates that the RNN (model) has finished outputting"
+			"Start training character":
+				Input example: 2
+				Meaning: "You see, if your training data input is "a|b]", and | is the second character, then enter "2"."
+		After inputting, press Enter and wait for a training cycle to complete. Then input "/save" first (to save the training data), and then input "/end" (inputting it allows you to enter dialogue mode).
+	Dialogue:
+		Enter what you want to say to it, and it will reply to you.

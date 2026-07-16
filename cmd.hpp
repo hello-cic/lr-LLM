@@ -3,6 +3,10 @@
 #ifndef CMD_HPP
 #define CMD_HPP
 
+
+//调试
+constexpr bool UserMode = false;
+
 //常数
 constexpr double init_lr = 0.25;
 constexpr double PI = 3.1415926535;
@@ -19,10 +23,11 @@ constexpr int steps_per_call = 100;
 constexpr size_t total_steps = 4;
 constexpr size_t times = 4;
 constexpr double tvm = 0.002;
-constexpr double trr = 0.33; //训练时记忆率
+constexpr double trr = 0.4; //训练时记忆率
 
 //运行时
-constexpr double rrr = 0.35; //运行时记忆率
+constexpr double rrr = 0.4; //运行时记忆率
 constexpr bool sl = false;
+constexpr float UserZP = 100.0f; //%100的概率输出最像RNN输出的字（%100.0f=绝对输出最像的字）
 
 #endif

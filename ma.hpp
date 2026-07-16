@@ -5,6 +5,8 @@
 #include "my_class.hpp"
 //<wchar.h>已经被间接引入了
 
+const float ZP = UserZP / 100.0f;
+
 
 char32_t assistive(const vector<char32_t>& allchar, const std::vector<double>& nnop) {
 	const size_t size = allchar.size();
@@ -30,7 +32,8 @@ char32_t assistive(const vector<char32_t>& allchar, const std::vector<double>& n
 
 	//生成index
 	std::mt19937 rng(std::random_device{}());
-	zigc gen(rng, 0.85);
+	//std::cout << "[tmp-log]ZP=" << ZP << std::endl;
+	zigc gen(rng, ZP);
 	int index = gen();
 	if (index >= (int)indexed.size()) index = (int)indexed.size() - 1;
 	if (index < 0) index = 0;

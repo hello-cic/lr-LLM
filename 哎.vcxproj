@@ -151,6 +151,7 @@
     <ClInclude Include="NN.hpp" />
     <ClInclude Include="NN_main.hpp" />
     <ClInclude Include="yp.hpp" />
+    <ClInclude Include="chart.h" />
     <ClInclude Include="cmd.hpp" />
     <ClInclude Include="header.hpp" />
     <ClInclude Include="init.hpp" />
@@ -164,6 +165,10 @@
   </ItemGroup>
   <ItemGroup>
     <Text Include="CMakeLists.txt" />
+    <Text Include="help_text.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="Lg.lib" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
